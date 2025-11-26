@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"math"
+	"math/rand"
 
 	"GoLLuM/chapter3/pkg/attention"
 
@@ -150,4 +151,67 @@ func main() {
 	}
 
 	fmt.Printf("\nAttention Weights (Robust -inf Masking):\n%v\n", attnWeightsRobust)
+
+	// =========================================================================
+	// Dropout demonstration (analogous to torch.nn.Dropout)
+	// =========================================================================
+
+	// torch.manual_seed(123)
+	r := rand.New(rand.NewSource(123))
+
+	// dropout = torch.nn.Dropout(0.5)
+	p := float32(0.5)
+
+	// example = torch.ones(6, 6)
+	example := tensor.New(tensor.WithShape(contextLength, contextLength), tensor.Of(tensor.Float32))
+	for i := 0; i < contextLength; i++ {
+		for j := 0; j < contextLength; j++ {
+			example.SetAt(float32(1.0), i, j)
+		}
+	}
+
+	// First dropout call on ones
+	droppedExample, err := dropout(example, p, r)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("\nDropout on ones (p=0.5):\n%v\n", droppedExample)
+
+	// Second dropout call on attention weights (continues same RNG sequence)
+	droppedAttn, err := dropout(attnWeightsRobust, p, r)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("\nDropout on attention weights (p=0.5):\n%v\n", droppedAttn)
+}
+
+// dropout applies inverted dropout to a tensor: zeroing elements with prob p
+// and scaling the remaining ones by 1/(1-p), similar to torch.nn.Dropout in training mode.
+func dropout(x *tensor.Dense, p float32, r *rand.Rand) (*tensor.Dense, error) {
+	if p <= 0 {
+		return x, nil
+	}
+	if p >= 1 {
+		// All zeros; avoid division by zero
+		out := x.Clone().(*tensor.Dense)
+		data := out.Data().([]float32)
+		for i := range data {
+			data[i] = 0
+		}
+		return out, nil
+	}
+
+	out := x.Clone().(*tensor.Dense)
+	data := out.Data().([]float32)
+	scale := float32(1.0 / (1.0 - p))
+
+	for i := range data {
+		if r.Float32() < p {
+			data[i] = 0
+		} else {
+			data[i] *= scale
+		}
+	}
+
+	return out, nil
 }

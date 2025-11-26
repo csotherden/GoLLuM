@@ -32,18 +32,30 @@ The project is organized by book chapters, with each chapter containing:
 
 ```
 GoLLuM/
-├── chapter2/          # Working with Text Data
+├── chapter2/              # Working with Text Data
 │   ├── cmd/
-│   │   ├── bpe/           # Byte Pair Encoding example
-│   │   ├── tokenize/      # Basic tokenization
-│   │   ├── tokenizer/     # Advanced tokenizer usage
-│   │   ├── sampling/      # Data sampling strategies
-│   │   ├── batchsampling/ # Batch sampling with DataLoader
-│   │   └── embedding/     # Token embedding examples
+│   │   ├── bpe/               # Byte Pair Encoding example
+│   │   ├── tokenize/          # Basic tokenization
+│   │   ├── tokenizer/         # Advanced tokenizer usage
+│   │   ├── sampling/          # Data sampling strategies
+│   │   ├── batchsampling/     # Batch sampling with DataLoader
+│   │   └── embedding/         # Token embedding examples
 │   └── pkg/
-│       ├── tokenizer/     # Custom tokenization utilities
-│       ├── dataset/       # Dataset and DataLoader implementations
-│       └── embedding/     # Embedding layer implementation
+│       ├── tokenizer/         # Custom tokenization utilities
+│       ├── dataset/           # Dataset and DataLoader implementations
+│       └── embedding/         # Embedding layer implementation
+├── chapter3/              # Coding Attention Mechanisms
+│   ├── cmd/
+│   │   ├── simpleattention/   # Scalar and vector attention walkthroughs
+│   │   ├── selfattention/     # Matrix self-attention (single query)
+│   │   ├── selfattention2/    # Self-attention using reusable SelfAttention type
+│   │   ├── trainableweights/  # Attention with learned Q/K/V projections
+│   │   ├── causalattention/   # Causal masking (simple and robust -inf versions)
+│   │   ├── causalattention2/  # Batched causal attention using CausalAttention type
+│   │   ├── multihead/         # Simple wrapper multi-head attention (multiple CausalAttention heads)
+│   │   └── multiheadsplitweights/ # Multi-head attention with shared projections and head splits
+│   └── pkg/
+│       └── attention/         # Self-, causal-, and multi-head attention building blocks
 ├── go.mod
 └── README.md
 ```
@@ -79,13 +91,42 @@ Chapter 2 covers the fundamental data processing pipeline for LLMs:
 - `Embedding`: Token embedding layer compatible with Gorgonia
 - `Tokenizer`: Text preprocessing and tokenization utilities
 
-### 📋 Chapter 3: Coding Attention Mechanisms (Planned)
+### ✅ Chapter 3: Coding Attention Mechanisms
 
-Will implement:
-- Self-attention mechanism
-- Multi-head attention
-- Causal attention masks
-- Attention visualization
+**Status**: Complete
+
+Chapter 3 implements a series of attention mechanisms, step by step:
+
+- **Scalar and vector attention**:
+  - Manual dot-product attention with a single query
+  - Score normalization vs. proper softmax
+  - Numerical checks against the book’s PyTorch examples
+
+- **Self-attention**:
+  - Matrix-based self-attention (`inputs @ inputs.T`)
+  - Reusable `SelfAttention` type in `chapter3/pkg/attention`
+  - Row-wise softmax implementation (`RowWiseSoftmax`) for correct per-token normalization
+
+- **Trainable attention weights**:
+  - Learned `W_query`, `W_key`, and `W_value` projections
+  - Seeded uniform initializers (`SeededUniform`) to mirror `torch.rand` with deterministic output
+
+- **Causal attention**:
+  - Lower-triangular masks applied in weight space (simple masking)
+  - Robust masking in score space using `-Inf` and softmax (true causal attention)
+  - `CausalAttention` type for batched inputs with optional dropout
+
+- **Multi-head attention**:
+  - Wrapper-style multi-head attention using multiple `CausalAttention` heads
+  - Full `MultiHeadAttention` implementation that:
+    - Uses shared `W_query`, `W_key`, `W_value` projections
+    - Splits heads via reshaping/slicing
+    - Applies causal masks and row-wise softmax per head
+    - Recombines heads and applies an output projection (`W_out_proj`)
+
+Key types and components:
+- `SelfAttention`, `CausalAttention`, `MultiHeadAttention` in `chapter3/pkg/attention`
+- Example executables under `chapter3/cmd/` demonstrating each concept in isolation
 
 ### 📋 Chapter 4: Implementing a GPT Model (Planned)
 
@@ -209,9 +250,9 @@ Please maintain the code style and include comments explaining ML concepts where
 
 ## Project Status
 
-🚧 **Active Development** - Currently implementing Chapter 2 foundations
+🚧 **Active Development** - Chapters 2 and 3 implemented
 
-This project is in early stages. Chapter 2 is complete, demonstrating the feasibility of implementing LLM concepts in Go. Subsequent chapters will build upon this foundation to create a complete GPT-style language model.
+This project is in early stages. Chapters 2 and 3 are complete, demonstrating the feasibility of implementing tokenization, data pipelines, and attention mechanisms for LLMs in Go. Subsequent chapters will build upon this foundation to create a complete GPT-style language model.
 
 ---
 
