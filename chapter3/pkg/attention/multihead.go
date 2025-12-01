@@ -5,6 +5,8 @@ import (
 	"math"
 	"math/rand"
 
+	"GoLLuM/chapter2/pkg/embedding"
+
 	"gorgonia.org/tensor"
 )
 
@@ -48,11 +50,14 @@ func NewMultiHeadAttention(dIn, dOut, contextLength int, dropout float32, numHea
 	}
 	headDim := dOut / numHeads
 
-	// Initialize weights with uniform distribution [0, 1), similar to torch.rand
-	wQueryData := SeededUniform(0.0, 1.0, seed)(tensor.Float32, dIn, dOut).([]float32)
-	wKeyData := SeededUniform(0.0, 1.0, seed+1)(tensor.Float32, dIn, dOut).([]float32)
-	wValueData := SeededUniform(0.0, 1.0, seed+2)(tensor.Float32, dIn, dOut).([]float32)
-	wOutProjData := SeededUniform(0.0, 1.0, seed+3)(tensor.Float32, dOut, dOut).([]float32)
+	// Initialize weights with small zero-mean Gaussian, similar in spirit to
+	// PyTorch's default linear/embedding initializations.
+	const initStd = 0.02
+
+	wQueryData := embedding.SeededGaussian(0.0, initStd, seed)(tensor.Float32, dIn, dOut).([]float32)
+	wKeyData := embedding.SeededGaussian(0.0, initStd, seed+1)(tensor.Float32, dIn, dOut).([]float32)
+	wValueData := embedding.SeededGaussian(0.0, initStd, seed+2)(tensor.Float32, dIn, dOut).([]float32)
+	wOutProjData := embedding.SeededGaussian(0.0, initStd, seed+3)(tensor.Float32, dOut, dOut).([]float32)
 
 	// Create causal mask (upper triangular above diagonal)
 	mask := tensor.New(tensor.WithShape(contextLength, contextLength), tensor.Of(tensor.Float32))

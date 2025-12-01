@@ -128,14 +128,39 @@ Key types and components:
 - `SelfAttention`, `CausalAttention`, `MultiHeadAttention` in `chapter3/pkg/attention`
 - Example executables under `chapter3/cmd/` demonstrating each concept in isolation
 
-### 📋 Chapter 4: Implementing a GPT Model (Planned)
+### ✅ Chapter 4: Implementing a GPT Model
 
-Will implement:
-- Transformer blocks
-- Layer normalization
-- Feed-forward networks
-- Position embeddings
-- Complete GPT architecture
+**Status**: Complete
+
+Chapter 4 begins assembling the components from earlier chapters into a GPT-style model:
+
+- **Dummy GPT model**:
+  - `DummyGPTModel` with token and positional embeddings
+  - Dropout on embeddings
+  - Stack of Transformer blocks (`DummyTransformerBlock`)
+  - Final LayerNorm and output projection to vocabulary logits
+
+- **Layer normalization**:
+  - `DummyLayerNorm` implementing per-token LayerNorm over the embedding dimension
+  - Verified with standalone normalization example in `chapter4/cmd/normalizing`
+
+- **Feed-forward network & GELU**:
+  - `GELU` activation (tanh-based approximation)
+  - `FeedForward` MLP: `emb_dim → 4*emb_dim → emb_dim`
+
+- **Transformer block**:
+  - `DummyTransformerBlock` combining:
+    - Multi-head causal self-attention (`MultiHeadAttention` from Chapter 3)
+    - Feed-forward MLP
+    - Pre-LayerNorm and residual connections for both attention and MLP paths
+    - Per-block dropout on residual branches
+
+- **Text generation**:
+  - `GenerateTextSimple` helper: greedy decoding with a context window
+  - `chapter4/cmd/generatetextsimple` example:
+    - Uses `tiktoken-go` for GPT-2 tokenization
+    - Runs untrained `DummyGPTModel` forward
+    - Demonstrates end-to-end text generation before training
 
 ### 📋 Chapter 5: Pretraining on Unlabeled Data (Planned)
 
@@ -250,9 +275,9 @@ Please maintain the code style and include comments explaining ML concepts where
 
 ## Project Status
 
-🚧 **Active Development** - Chapters 2 and 3 implemented
+🚧 **Active Development** - Chapters 2 and 3 implemented; Chapter 4 underway
 
-This project is in early stages. Chapters 2 and 3 are complete, demonstrating the feasibility of implementing tokenization, data pipelines, and attention mechanisms for LLMs in Go. Subsequent chapters will build upon this foundation to create a complete GPT-style language model.
+This project is in early stages. Chapters 2 through 4 are complete, with a working GPT-style scaffold (embeddings, attention blocks, LayerNorm, feed-forward, and simple text generation) demonstrating the feasibility of building and running a GPT-like model in Go. Subsequent chapters will focus on pretraining, finetuning, and instruction tuning to turn this scaffold into a fully trained GPT-style language model.
 
 ---
 
